@@ -1,4 +1,18 @@
-# Bengsin, product truth
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Someone deciding between two cars, or checking whether a 25 km commute is affordable.
+They are on a phone, in a hurry, and they distrust numbers with no source. They are not
+a fleet manager; there is no dashboard, no report export, no team.
+
+## Product Purpose
 
 A fuel-cost calculator for Indonesian drivers. You enter a city, a daily distance, and
 how many days a week you drive; it tells you what the month costs in rupiah, using the
@@ -7,11 +21,17 @@ ledger.
 
 Live: https://bengsin.vercel.app
 
-## Who it is for
+Success: the first viewport answers "how much per month" without scrolling on a 390 px
+phone. The price board is trustworthy enough to screenshot. Nothing on the page is
+decoration.
 
-Someone deciding between two cars, or checking whether a 25 km commute is affordable.
-They are on a phone, in a hurry, and they distrust numbers with no source. They are not
-a fleet manager; there is no dashboard, no report export, no team.
+## Positioning
+
+The number and its working sit in the same view: the monthly cost, the litres behind it,
+the fuel price it came from, and every alternative product priced for the same vehicle.
+Two vehicles are compared side by side on a stage that shows the actual body types, so
+the difference is a thing you can look at rather than a row in a table. The price list
+comes from a daily snapshot, and the page always says so instead of implying a live feed.
 
 ## Surfaces
 
@@ -65,14 +85,24 @@ a fleet manager; there is no dashboard, no report export, no team.
 Trip planning, route cost, tolls, EV charging, receipts, multi-user households,
 notifications. The calculation is the whole product; everything else is bookkeeping.
 
-## Voice
+## Brand Commitments
 
-Indonesian, plain, second person, no exclamation marks. Numbers are formatted
+The name is Bengsin, set in Saira with a single square full stop in the brand oxblood.
+There is no logo file and no imagery beyond the 3D stage; the mark is the word and the
+dot.
+
+**Voice.** Indonesian, plain, second person, no exclamation marks. Numbers are formatted
 `Rp 303.448` (dot thousands, no decimals for money, comma for litres and km/L). Empty
 states say what to do next, not that something went wrong. Errors are one sentence and
 never blame the user.
 
-## Success
+## Product Principles
 
-The first viewport answers "how much per month" without scrolling on a 390 px phone.
-The price board is trustworthy enough to screenshot. Nothing on the page is decoration.
+- The calculation is the product. Anything that does not change the number has to earn
+  its place by making the number easier to trust or to act on.
+- Show the working. Distance, litres, and the price per litre stay visible next to the
+  total, because the audience distrusts numbers with no source.
+- No account wall. The calculator works signed out; the garage is an addition, never a
+  gate.
+- Say what the data is. A daily snapshot is described as a daily snapshot, in the same
+  sentence the price appears in.
