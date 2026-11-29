@@ -161,7 +161,7 @@ async function startStage(a, b) {
   if (!stage) {
     if (duel.dataset.failed === "true") return;
     try {
-      const mod = await import("./scene.js?v=10");
+      const mod = await import("./scene.js?v=11");
       stage = mod.createStage(canvas);
       duel.dataset.ready = "true";
     } catch (err) {
@@ -276,6 +276,7 @@ function renderReadout() {
   const b = S.b;
   const ca = calc(a);
   const cb = b ? calc(b) : null;
+  renderBars(a, ca);
 
   const veh = $("#roVeh");
   const sub = $("#roSub");
@@ -316,6 +317,7 @@ function renderReadout() {
     ["Harga", `${prettyFuelName(ca.fuel.name)} · ${rp(ca.fuel.price)}/L`],
   ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
+  setPaneMeta();
   renderDuel(a, ca, b, cb);
 }
 
@@ -382,6 +384,111 @@ function renderDuel(a, ca, b, cb) {
   hint.hidden = false;
   delete duel.dataset.touched;
   startStage(a, b);
+  // The pair is the thing he asked to see, so showing it pulls the pane over.
+  if (!S.duelSeen) {
+    S.duelSeen = true;
+    activatePane("duel");
+  }
+  setPaneMeta();
+}
+
+// ---------------------------------------------------------------------------
+// output panes: Bandingkan / Harga BBM
+// ---------------------------------------------------------------------------
+
+function setPaneMeta() {
+  const meta = $("#paneMeta");
+  if (!meta) return;
+  const duel = !$("#pane-duel").hidden;
+  meta.textContent = duel
+    ? (document.querySelectorAll(".cmp__row").length === 2 ? "Rp per bulan · selisih" : "Rp per bulan")
+    : "Rp per liter";
+}
+
+function activatePane(name) {
+  $$(".ptab").forEach((t) => {
+    const on = t.dataset.pane === name;
+    t.classList.toggle("is-on", on);
+    t.setAttribute("aria-selected", String(on));
+    t.tabIndex = on ? 0 : -1;
+  });
+  $$(".pane").forEach((pane) => {
+    const on = pane.id === `pane-${name}`;
+    pane.hidden = !on;
+    if (!on) return;
+    pane.classList.remove("is-entering");
+    void pane.offsetWidth;
+    pane.classList.add("is-entering");
+  });
+  // The stage pauses itself when the canvas leaves the frame, so a fresh pane
+  // has to wake it: the visible pane is the only one that should be drawing.
+  if (name === "duel" && stage) stage.start();
+}
+
+// ---------------------------------------------------------------------------
+// fuel bars: every product the car could drink, priced for a month
+// ---------------------------------------------------------------------------
+
+function renderBars(a, ca) {
+  const plot = $("#bars");
+  const cap = $("#barsCap");
+  if (!plot) return;
+  const dflt = "Biaya bulanan tiap produk BBM";
+  const rows = a ? cityFuels() : [];
+
+  const items = rows
+    .map((f) => ({ f, c: calcWith(a, f) }))
+    .filter((x) => x.c && x.c.cost !== null);
+
+  if (!items.length) {
+    plot.innerHTML = "";
+    cap.textContent = a ? "Belum ada produk yang cocok" : dflt;
+    return;
+  }
+
+  const max = Math.max(...items.map((x) => x.c.cost));
+  const pickId = ca && ca.fuel ? ca.fuel.id : null;
+  plot.innerHTML = items
+    .map(({ f, c }) => {
+      const h = Math.max(6, Math.round((c.cost / max) * 100));
+      const pick = f.id === pickId;
+      return `<button class="bars__bar${pick ? " is-pick" : ""}" type="button" style="--h:${h}%"
+        aria-label="${prettyFuelName(f.name)}, ${rp(c.cost)} per bulan"
+        data-bar="${rp(c.cost)}/bln"><span class="bars__fill"></span></button>`;
+    })
+    .join("");
+
+  const list = [...plot.querySelectorAll(".bars__bar")];
+  list.forEach((bar) => {
+    const name = bar.getAttribute("aria-label").split(",")[0];
+    const show = () => { cap.textContent = `${name} · ${bar.dataset.bar}`; };
+    bar.addEventListener("pointerenter", show);
+    bar.addEventListener("focus", show);
+    bar.addEventListener("pointerleave", () => { cap.textContent = dflt; });
+    bar.addEventListener("blur", () => { cap.textContent = dflt; });
+  });
+  cap.textContent = dflt;
+
+  // The needle sits where this vehicle's monthly cost lands across the range.
+  const gauge = $("#gauge");
+  if (gauge) {
+    const lo = Math.min(...items.map((x) => x.c.cost));
+    const hi = Math.max(...items.map((x) => x.c.cost));
+    const v = ca && ca.cost !== null ? ca.cost : lo;
+    const g = hi > lo ? (v - lo) / (hi - lo) : 0.5;
+    gauge.style.setProperty("--g", String(Math.min(1, Math.max(0, g))));
+    // One tick per product: the scale is the price list, not decoration.
+    gauge.innerHTML =
+      items
+        .map(({ f, c }) => {
+          const x = hi > lo ? (c.cost - lo) / (hi - lo) : 0.5;
+          const pick = f.id === pickId;
+          return `<span class="gauge__tick${pick ? " is-pick" : ""}" style="left:${(x * 100).toFixed(1)}%"></span>`;
+        })
+        .join("") +
+      `<span class="gauge__knob" style="left:calc(var(--g, 0.5) * 100%)"></span>`;
+    gauge.style.removeProperty("--g");
+  }
 }
 
 let figRaf = 0;
@@ -1291,23 +1398,32 @@ function bind() {
     setWorkdaysOverride(null);
   });
 
-  // readout sheet (mobile)
-  $("#roToggle").addEventListener("click", () => {
+  // The band folds its chain away on a phone; the figure never moves.
+  const roToggle = $("#roToggle");
+  roToggle.addEventListener("click", () => {
     S.roOpen = !S.roOpen;
     $("#readout").classList.toggle("is-open", S.roOpen);
-    $("#roToggle").setAttribute("aria-expanded", String(S.roOpen));
-    $("#roToggle span").textContent = S.roOpen ? "Tutup" : "Rincian";
-    $("#roScrim").hidden = !S.roOpen;
-  });
-  $("#roScrim").addEventListener("click", () => {
-    S.roOpen = false;
-    $("#readout").classList.remove("is-open");
-    $("#roToggle").setAttribute("aria-expanded", "false");
-    $("#roToggle span").textContent = "Rincian";
-    $("#roScrim").hidden = true;
+    roToggle.setAttribute("aria-expanded", String(S.roOpen));
+    roToggle.querySelector("span").textContent = S.roOpen ? "Tutup" : "Rincian";
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && S.roOpen) $("#roScrim").click();
+    if (e.key === "Escape" && S.roOpen) roToggle.click();
+  });
+
+  // Output panes: one at a time, so the page reads as a console, not a scroll.
+  $$(".ptab").forEach((tab) => {
+    tab.tabIndex = tab.classList.contains("is-on") ? 0 : -1;
+    tab.addEventListener("click", () => {
+      activatePane(tab.dataset.pane);
+      setPaneMeta();
+    });
+    tab.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const next = tab.dataset.pane === "duel" ? $("#ptab-board") : $("#ptab-duel");
+      next.focus();
+      activatePane(next.dataset.pane);
+    });
   });
 
   $("#copyBtn").addEventListener("click", copySummary);

@@ -74,21 +74,33 @@ Numbers are always tabular. Money is `Rp 303.448`; litres `30,3`; km/L `14,5`.
 
 - Page: `max-width: 1160px`, `--pad-x: 24px` (18 px under 420 px), sticky 60 px header
   with a 1 px rule.
-- Hitung: intro (h1 + lede at 84 % of the text column), then a two-column layout:
-  `minmax(0,1fr) 384px`, gap 56 px. The right column is a dark readout panel that sticks
-  at 84 px while the form scrolls.
+- Hitung reads as one instrument, top to bottom:
+  1. **Hero**: a petrol eyebrow ("Instrumen bensin harian"), the h1 at full size, the
+     lede, then the price ticker. No card, no border, no buttons.
+  2. **Meter**: a full-bleed dark band (`--panel`, gradient to `--panel-2`) holding the
+     monthly figure with its amber "Rp", the per-day line, a gauge, the fuel bars for
+     every compatible product, the three-row chain and the copy button. On a phone the
+     chain folds behind "Rincian" so the figure never scrolls away.
+  3. **Workspace**: `minmax(0,428px) minmax(0,1fr)`, gap 56 px. The left rail holds the
+     numbered fields (01 Kota, 02 Kendaraan, 03 Jarak), the numbers coming from a CSS
+     counter set in petrol. On the right sits the output pane.
+- The output pane is a framed panel (`1px --line-2`, `--surface`), its tab bar a hairline
+  under a small gradient, with a unit label on the right ("Rp per bulan", "Rp per liter").
+  Two panes, one at a time: **Bandingkan** (the 3D stage plus the comparison rows) and
+  **Harga BBM** (the price table). Switching is a tab; arrow keys move between tabs. On
+  desktop the pane sticks at 76 px so the screen stays put while the rail scrolls.
+- The stage lives inside the pane, so it uses one column: the canvas on top, the
+  comparison rows under a hairline. It appears as soon as one vehicle is chosen (one
+  vehicle: the stage plus a prompt for a second) because the stage is the reason to come
+  back to the page.
 - Fields are separated by hairlines, never boxed. A field is: label + right-aligned meta
   on one baseline, control underneath, optional hint under that.
-- Under the lede, a one-line ticker carries today's four cheapest prices for the city.
-  It is a flat text row on desktop and a horizontally swipeable strip under 640 px.
 - Price board: a real `<table>`, brand cells span their group with `rowspan`, prices
-  right-aligned. Full width, below the fold.
-- Garage: `380px minmax(0,1fr)`, vehicles left, ledger right. Sections carry a rule
-  under their head, not a box.
-- Duel band: full width, between the form and the price board: `minmax(0,1fr) 344px`.
-  Left is the 3D stage, right is the comparison in hairline rows. It appears as soon as
-  one vehicle is chosen (one vehicle: the stage plus a prompt for a second), because the
-  stage is the reason to come back to the page.
+  right-aligned, monthly cost under each litre price. It sits in its own pane; its `<h2>`
+  is visually hidden inside the pane because the tab already names it.
+- Garage: `380px minmax(0,1fr)`, vehicles left, ledger right. Sections are framed panels
+  with the same head treatment as the output pane: a title, a small gradient strip, a
+  hairline under it.
 
 ## Components
 
@@ -168,11 +180,14 @@ class can resurrect a hidden element.
 
 ## Responsive
 
-Breakpoints: 1000 px (layout collapse), 900 px (garage), 560 px (form grid), 420 px
-(header, table). Under 1000 px the readout becomes a fixed bottom bar: vehicle name +
-"Rincian" toggle, figure, per-workday line; tapping expands a sheet with the chain and
-the copy button over a scrim. The page reserves 112 px at the bottom. The brand column of
-the price table hides under 420 px and each group gets a small brand line instead.
+Breakpoints: 1000 px (layout collapse), 900 px (garage), 760 px (meter columns), 560 px
+(form grid), 420 px (header, table). Under 1000 px the workspace becomes one column: the
+rail first, then the pane, and the pane is no longer sticky. The meter keeps the figure
+in view: "Rincian" sits beside it and folds the chain and the copy button away, the gauge
+and the bars stay under it. Nothing is pinned to the bottom of the screen. The header
+drops to 10 px gaps and 13 px type under 420 px so the mark, both tabs and the account
+button fit at 360 px. The brand column of the price table hides under 420 px and each
+group gets a small brand line instead.
 
 ## Motion
 

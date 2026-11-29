@@ -35,13 +35,47 @@
 
     <!-- ============ HITUNG ============ -->
     <section class="page" id="page-hitung" role="tabpanel" aria-labelledby="tab-hitung" tabindex="-1">
-      <div class="wrap intro">
+      <div class="wrap hero">
+        <p class="eyebrow">Instrumen bensin harian</p>
         <h1>Hitung bensin sebulan.</h1>
         <p class="lede">Isi jarak harian, pilih kendaraan, biaya sebulannya langsung kelihatan. Harga Pertamina, BP, dan Shell ikut kota yang kamu pilih dan ditarik dari MyPertamina tiap hari.</p>
         <p class="ticker" id="ticker" aria-live="polite"><span class="ticker__lab">Harga hari ini</span><span id="tickerBody"></span></p>
       </div>
 
-      <div class="wrap layout">
+      <section class="meter" id="readout" aria-label="Perkiraan biaya bulanan">
+        <div class="wrap meter__in">
+          <div class="meter__fig">
+            <p class="readout__lab"><span>Perkiraan per bulan</span><span class="readout__city" id="roCity"></span></p>
+            <p class="readout__veh" id="roVeh">Belum ada kendaraan</p>
+            <p class="figure" id="roFigure" aria-live="polite" aria-atomic="true">
+              <span class="figure__cur">Rp</span><span class="figure__num" id="roNum">0</span>
+            </p>
+            <p class="readout__sub" id="roSub">Pilih kota dan kendaraan.</p>
+            <div class="gauge" id="gauge" aria-hidden="true">
+              <span class="gauge__knob"></span>
+            </div>
+            <button class="readout__toggle" id="roToggle" type="button" aria-expanded="false" aria-controls="roBody">
+              <span>Rincian</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <figure class="bars">
+            <figcaption class="bars__cap" id="barsCap">Biaya bulanan tiap produk BBM</figcaption>
+            <div class="bars__plot" id="bars" role="group" aria-label="Biaya bulanan tiap produk BBM"></div>
+          </figure>
+
+          <div class="meter__side">
+            <div class="readout__body" id="roBody">
+              <dl class="chain" id="roChain"></dl>
+            </div>
+            <button class="btn btn--line btn--sm btn--full meter__copy" type="button" id="copyBtn">Salin ringkasan</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap workspace">
+        <aside class="rail" aria-label="Isian hitungan">
         <div class="form">
 
           <div class="field">
@@ -131,35 +165,17 @@
 
         </div>
 
-        <aside class="readout" id="readout" aria-label="Perkiraan biaya bulanan">
-          <div class="readout__top">
-            <div>
-              <p class="readout__lab"><span>Perkiraan per bulan</span><span class="readout__city" id="roCity"></span></p>
-              <p class="readout__veh" id="roVeh">Belum ada kendaraan</p>
-            </div>
-            <button class="readout__toggle" id="roToggle" type="button" aria-expanded="false" aria-controls="roBody">
-              <span>Rincian</span>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-
-          <p class="figure" id="roFigure" aria-live="polite" aria-atomic="true">
-            <span class="figure__cur">Rp</span><span class="figure__num" id="roNum">0</span>
-          </p>
-          <p class="readout__sub" id="roSub">Pilih kota dan kendaraan.</p>
-
-          <div class="readout__body" id="roBody">
-            <dl class="chain" id="roChain"></dl>
-            <div class="readout__foot">
-              <button class="btn btn--line btn--sm btn--full" type="button" id="copyBtn">Salin ringkasan</button>
-            </div>
-          </div>
         </aside>
-      </div>
 
-      <div class="scrim" id="roScrim" hidden></div>
+        <div class="panes">
+          <div class="panes__tabs" role="tablist" aria-label="Keluaran">
+            <button class="ptab is-on" id="ptab-duel" type="button" role="tab" aria-selected="true" aria-controls="pane-duel" data-pane="duel">Bandingkan</button>
+            <button class="ptab" id="ptab-board" type="button" role="tab" aria-selected="false" aria-controls="pane-board" data-pane="board">Harga BBM</button>
+            <span class="panes__meta" id="paneMeta"></span>
+          </div>
 
-      <section class="wrap duel" id="duel" aria-labelledby="duelTitle" hidden>
+          <div class="pane is-on" id="pane-duel" role="tabpanel" aria-labelledby="ptab-duel">
+      <section class="duel" id="duel" aria-labelledby="duelTitle" hidden>
         <div class="duel__stage">
           <canvas id="stageCanvas" tabindex="0" aria-label="Kendaraan A dan B. Geser atau ketuk untuk memutar, tombol panah untuk memutar sedikit."></canvas>
           <p class="duel__hint" id="duelHint">
@@ -172,8 +188,11 @@
           <div id="duelRows"></div>
         </div>
       </section>
+            <p class="pane__empty" id="duelEmpty">Pilih kendaraan kedua lewat tombol <b>Bandingkan</b> di sebelah kendaraan pertama, nanti dua mobilnya muncul di sini.</p>
+          </div>
 
-      <section class="wrap board" id="board" aria-labelledby="boardTitle">
+          <div class="pane" id="pane-board" role="tabpanel" aria-labelledby="ptab-board" hidden>
+      <section class="board" id="board" aria-labelledby="boardTitle">
         <div class="board__head">
           <h2 id="boardTitle">Harga BBM</h2>
           <p class="board__meta" id="boardMeta">—</p>
@@ -181,6 +200,10 @@
         <div id="boardTable"></div>
         <p class="board__note" id="boardNote"></p>
       </section>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <!-- ============ GARAGE ============ -->
