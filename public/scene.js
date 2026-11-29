@@ -459,7 +459,10 @@ export function createStage(canvas) {
 
   function frame() {
     if (!slotA || !fit) return;
-    measure();
+    // Never frame against a canvas that has no box yet: the band is revealed in
+    // the same tick the pair arrives, and a fit computed for the wrong aspect
+    // either clips a car or leaves it small for as long as nobody resizes.
+    if (!measure()) return;
     root.rotation.set(0, 0, 0);
     const { size, center } = fit;
     const fov = (camera.fov * Math.PI) / 180;
@@ -511,6 +514,9 @@ export function createStage(canvas) {
       camAt.copy(camBase);
       camera.position.copy(camBase);
       fitted = true;
+      // The entrance starts when there is a real frame to ease into, not when
+      // the markup changed.
+      enterAt = performance.now();
     }
     camera.lookAt(camLook);
   }
@@ -626,7 +632,7 @@ export function createStage(canvas) {
     // can run against a canvas that is still 0×0 or a layout that has not
     // settled. Re-fit once the box has a size, and once more after the entrance
     // animation, or the camera keeps a distance meant for a different canvas.
-    for (const wait of [0, 250, 900]) {
+    for (const wait of [0, 120, 400, 900, 1600]) {
       timers.push(setTimeout(() => {
         if (!canvas.isConnected) return;
         if (measure()) frame();

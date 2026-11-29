@@ -161,7 +161,7 @@ async function startStage(a, b) {
   if (!stage) {
     if (duel.dataset.failed === "true") return;
     try {
-      const mod = await import("./scene.js?v=7");
+      const mod = await import("./scene.js?v=8");
       stage = mod.createStage(canvas);
       duel.dataset.ready = "true";
     } catch (err) {
