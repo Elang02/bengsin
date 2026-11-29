@@ -35,175 +35,173 @@
 
     <!-- ============ HITUNG ============ -->
     <section class="page" id="page-hitung" role="tabpanel" aria-labelledby="tab-hitung" tabindex="-1">
-      <div class="wrap hero">
-        <p class="eyebrow">Instrumen bensin harian</p>
-        <h1>Hitung bensin sebulan.</h1>
-        <p class="lede">Isi jarak harian, pilih kendaraan, biaya sebulannya langsung kelihatan. Harga Pertamina, BP, dan Shell ikut kota yang kamu pilih dan ditarik dari MyPertamina tiap hari.</p>
-        <p class="ticker" id="ticker" aria-live="polite"><span class="ticker__lab">Harga hari ini</span><span id="tickerBody"></span></p>
-      </div>
+      <div class="wrap counter">
 
-      <section class="meter" id="readout" aria-label="Perkiraan biaya bulanan">
-        <div class="wrap meter__in">
-          <div class="meter__fig">
-            <p class="readout__lab"><span>Perkiraan per bulan</span><span class="readout__city" id="roCity"></span></p>
-            <p class="readout__veh" id="roVeh">Belum ada kendaraan</p>
-            <p class="figure" id="roFigure" aria-live="polite" aria-atomic="true">
-              <span class="figure__cur">Rp</span><span class="figure__num" id="roNum">0</span>
+        <!-- Nota: the number is a printed slip, not a dashboard tile. -->
+        <article class="slip" id="slip" aria-label="Nota perkiraan biaya bensin bulanan">
+          <header class="slip__head">
+            <p class="slip__brand">bengsin<span aria-hidden="true">.</span></p>
+            <p class="slip__kind">NOTA PERKIRAAN BENSIN</p>
+            <p class="slip__meta"><span id="roCity">Memuat kota…</span> · <span id="slipDate">—</span></p>
+          </header>
+
+          <dl class="slip__rows" id="roChain"></dl>
+
+          <p class="slip__veh" id="roVeh">Belum ada kendaraan</p>
+
+          <div class="slip__total" id="roFigure" aria-live="polite" aria-atomic="true">
+            <p class="slip__totlab">TOTAL BULANAN</p>
+            <p class="slip__fig"><span class="slip__cur">Rp</span><span class="slip__num" id="roNum">0</span></p>
+            <p class="slip__sub" id="roSub">Pilih kota dan kendaraan.</p>
+          </div>
+
+          <p class="slip__lead" id="barsCap">Sebelas produk BBM, diurutkan dari yang termahal</p>
+          <div class="fuels" id="bars" role="group" aria-label="Biaya bulanan tiap produk BBM"></div>
+
+          <footer class="slip__foot">
+            <div class="barcode" id="barcode" aria-hidden="true"></div>
+            <p class="slip__thanks">Terima kasih · harga dari MyPertamina</p>
+            <p class="slip__act">
+              <button class="link" type="button" id="copyBtn" disabled>Salin ringkasan</button>
+              <button class="link" type="button" id="reprintBtn">Cetak ulang</button>
             </p>
-            <p class="readout__sub" id="roSub">Pilih kota dan kendaraan.</p>
-            <div class="gauge" id="gauge" aria-hidden="true">
-              <span class="gauge__knob"></span>
-            </div>
-            <button class="readout__toggle" id="roToggle" type="button" aria-expanded="false" aria-controls="roBody">
-              <span>Rincian</span>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
+          </footer>
+        </article>
 
-          <figure class="bars">
-            <figcaption class="bars__cap" id="barsCap">Biaya bulanan tiap produk BBM</figcaption>
-            <div class="bars__plot" id="bars" role="group" aria-label="Biaya bulanan tiap produk BBM"></div>
-          </figure>
+        <div class="desk">
 
-          <div class="meter__side">
-            <div class="readout__body" id="roBody">
-              <dl class="chain" id="roChain"></dl>
-            </div>
-            <button class="btn btn--line btn--sm btn--full meter__copy" type="button" id="copyBtn">Salin ringkasan</button>
-          </div>
-        </div>
-      </section>
+          <section class="sheet" aria-labelledby="sheetTitle">
+            <h1 class="sheet__title" id="sheetTitle">Hitung bensin sebulan.</h1>
+            <p class="sheet__lede">Isi jarak harian dan kendaraanmu. Nota di sebelah ikut tercetak, lengkap dengan sebelas produk BBM di kotamu.</p>
+            <p class="ticker" id="ticker" aria-live="polite"><span class="ticker__lab">Harga hari ini</span><span id="tickerBody"></span></p>
 
-      <div class="wrap workspace">
-        <aside class="rail" aria-label="Isian hitungan">
-        <div class="form">
+            <div class="form">
+              <div class="field">
+                <div class="field__top">
+                  <label for="city">Kota</label>
+                  <span class="field__meta" id="cityMeta">memuat harga…</span>
+                </div>
+                <div class="select">
+                  <select id="city" aria-describedby="cityMeta"><option value="">Memuat kota…</option></select>
+                  <svg class="select__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
 
-          <div class="field">
-            <div class="field__top">
-              <label for="city">Kota</label>
-              <span class="field__meta" id="cityMeta">memuat harga…</span>
-            </div>
-            <div class="select">
-              <select id="city" aria-describedby="cityMeta"><option value="">Memuat kota…</option></select>
-              <svg class="select__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-          </div>
+              <div class="field">
+                <div class="field__top">
+                  <label for="vsearch">Kendaraan</label>
+                  <span class="field__meta" id="vMeta">memuat preset…</span>
+                </div>
 
-          <div class="field">
-            <div class="field__top">
-              <label for="vsearch">Kendaraan</label>
-              <span class="field__meta" id="vMeta">memuat preset…</span>
-            </div>
+                <div class="slots" id="slots"></div>
 
-            <div class="slots" id="slots"></div>
+                <div class="search">
+                  <svg class="search__icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.2 10.2 13.5 13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <input id="vsearch" type="search" placeholder="avanza, beat, nmax" autocomplete="off" spellcheck="false" aria-describedby="vHint">
+                </div>
 
-            <div class="search">
-              <svg class="search__icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.2 10.2 13.5 13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <input id="vsearch" type="search" placeholder="avanza, beat, nmax" autocomplete="off" spellcheck="false" aria-describedby="vHint">
-            </div>
+                <div class="seg seg--sm" id="vtype" role="group" aria-label="Jenis kendaraan">
+                  <label><input type="radio" name="vtype" value="all" checked><span>Semua</span></label>
+                  <label><input type="radio" name="vtype" value="Car"><span>Mobil</span></label>
+                  <label><input type="radio" name="vtype" value="Motorcycle"><span>Motor</span></label>
+                </div>
 
-            <div class="seg seg--sm" id="vtype" role="group" aria-label="Jenis kendaraan">
-              <label><input type="radio" name="vtype" value="all" checked><span>Semua</span></label>
-              <label><input type="radio" name="vtype" value="Car"><span>Mobil</span></label>
-              <label><input type="radio" name="vtype" value="Motorcycle"><span>Motor</span></label>
-            </div>
+                <ul class="vlist" id="vlist" aria-labelledby="vMeta"></ul>
+                <p class="hint" id="vHint">Preset pakai konsumsi resmi pabrikan. Di jalan, angka nyatanya biasanya lebih rendah.</p>
+              </div>
 
-            <ul class="vlist" id="vlist" aria-labelledby="vMeta"></ul>
-            <p class="hint" id="vHint">Preset pakai konsumsi resmi pabrikan. Di jalan, angka nyatanya biasanya lebih rendah.</p>
-          </div>
+              <div class="field">
+                <div class="field__top">
+                  <label for="distance">Jarak sekali jalan</label>
+                  <span class="field__meta">pulang-pergi dihitung otomatis</span>
+                </div>
+                <div class="road" id="road">
+                  <input id="distanceRange" type="range" min="1" max="60" step="1" value="10"
+                         aria-label="Jarak sekali jalan dalam kilometer" aria-describedby="kmHint">
+                  <div class="road__lane" aria-hidden="true">
+                    <svg class="road__mark"><line x1="0" y1="0" x2="100%" y2="0"/></svg>
+                    <span class="road__fill"></span>
+                    <span class="road__tick" style="left:25%"></span>
+                    <span class="road__tick" style="left:50%"></span>
+                    <span class="road__tick" style="left:75%"></span>
+                    <span class="road__cap"></span>
+                  </div>
+                  <p class="road__scale" aria-hidden="true"><span>1 km</span><span>30</span><span>60</span></p>
+                </div>
+                <div class="road__foot">
+                  <p class="hint" id="kmHint">Geser garisnya, atau ketik angkanya.</p>
+                  <div class="input-unit input-unit--sm">
+                    <input id="distance" type="number" inputmode="decimal" min="0" step="0.5" value="10">
+                    <span class="unit">km</span>
+                  </div>
+                </div>
+              </div>
 
-          <div class="field">
-            <div class="field__top">
-              <label for="distance">Jarak sekali jalan</label>
-              <span class="field__meta">pulang-pergi dihitung otomatis</span>
-            </div>
-            <div class="road" id="road">
-              <input id="distanceRange" type="range" min="1" max="60" step="1" value="10"
-                     aria-label="Jarak sekali jalan dalam kilometer" aria-describedby="kmHint">
-              <div class="road__lane" aria-hidden="true">
-                <svg class="road__mark"><line x1="0" y1="0" x2="100%" y2="0"/></svg>
-                <span class="road__fill"></span>
-                <span class="road__tick" style="left:25%"></span>
-                <span class="road__tick" style="left:50%"></span>
-                <span class="road__tick" style="left:75%"></span>
-                <svg class="road__car" viewBox="0 0 48 20">
-                  <path d="M2 14.2 3.3 10.3Q3.9 9.1 5.3 9.1h6.6l3.4-3.9Q16.2 4.3 17.5 4.3h12.3q1.3 0 2.1.9l3.5 3.9h6.4q2.1.2 2.4 2.3l.4 2.8z" fill="currentColor"/>
-                  <path d="M18.3 5.6h11.1q.6 0 1 .4l2.7 3.1H17.1l1.1-3.1q.2-.4.7-.4z" fill="var(--paper)" opacity=".92"/>
-                  <circle cx="12.6" cy="15.1" r="2.7" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>
-                  <circle cx="34.4" cy="15.1" r="2.7" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>
-                </svg>
+              <div class="field">
+                <div class="field__top">
+                  <label id="daysLab">Hari kerja per minggu</label>
+                  <span class="field__meta" id="daysMeta">22 hari/bulan</span>
+                </div>
+                <fieldset class="seg" aria-labelledby="daysLab">
+                  <label><input type="radio" name="days" value="3"><span>3</span></label>
+                  <label><input type="radio" name="days" value="4"><span>4</span></label>
+                  <label><input type="radio" name="days" value="5" checked><span>5</span></label>
+                  <label><input type="radio" name="days" value="6"><span>6</span></label>
+                  <label><input type="radio" name="days" value="7"><span>7</span></label>
+                </fieldset>
+                <button class="link" type="button" id="advBtn" aria-expanded="false" aria-controls="adv">Pakai jumlah hari sendiri</button>
+                <div class="adv" id="adv" hidden>
+                  <label class="sr" for="workdays">Hari kerja per bulan</label>
+                  <input id="workdays" type="number" min="1" max="31" inputmode="numeric" placeholder="22">
+                  <button class="link" type="button" id="advReset">Kembali otomatis</button>
+                </div>
               </div>
             </div>
-            <div class="road__foot">
-              <p class="hint" id="kmHint">Geser mobilnya, atau ketik angka.</p>
-              <div class="input-unit input-unit--sm">
-                <input id="distance" type="number" inputmode="decimal" min="0" step="0.5" value="10">
-                <span class="unit">km</span>
-              </div>
+          </section>
+
+          <div class="panes">
+            <div class="panes__tabs" role="tablist" aria-label="Keluaran">
+              <button class="ptab is-on" id="ptab-duel" type="button" role="tab" aria-selected="true" aria-controls="pane-duel" data-pane="duel">Bandingkan</button>
+              <button class="ptab" id="ptab-board" type="button" role="tab" aria-selected="false" aria-controls="pane-board" data-pane="board">Harga BBM</button>
+              <span class="panes__meta" id="paneMeta"></span>
             </div>
-          </div>
 
-          <div class="field">
-            <div class="field__top">
-              <label id="daysLab">Hari kerja per minggu</label>
-              <span class="field__meta" id="daysMeta">22 hari/bulan</span>
+            <div class="pane is-on" id="pane-duel" role="tabpanel" aria-labelledby="ptab-duel">
+              <section class="duel" id="duel" aria-labelledby="duelTitle" hidden>
+                <div class="duel__stage">
+                  <canvas id="stageCanvas" tabindex="0" aria-label="Kendaraan A dan B. Geser atau ketuk untuk memutar, tombol panah untuk memutar sedikit."></canvas>
+                  <p class="duel__hint" id="duelHint">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M10 4.5 13.5 8 10 11.5"/></svg>
+                    <span class="duel__hint--long">Geser atau ketuk untuk memutar</span>
+                    <span class="duel__hint--short">Geser</span>
+                  </p>
+                </div>
+                <div class="duel__side">
+                  <p class="duel__lab" id="duelTitle">Perbandingan</p>
+                  <div id="duelRows"></div>
+                </div>
+              </section>
+              <p class="pane__empty" id="duelEmpty">Pilih kendaraan kedua lewat tombol <b>Bandingkan</b> di sebelah kendaraan pertama, nanti dua mobilnya muncul di sini.</p>
             </div>
-            <fieldset class="seg" aria-labelledby="daysLab">
-              <label><input type="radio" name="days" value="3"><span>3</span></label>
-              <label><input type="radio" name="days" value="4"><span>4</span></label>
-              <label><input type="radio" name="days" value="5" checked><span>5</span></label>
-              <label><input type="radio" name="days" value="6"><span>6</span></label>
-              <label><input type="radio" name="days" value="7"><span>7</span></label>
-            </fieldset>
-            <button class="link" type="button" id="advBtn" aria-expanded="false" aria-controls="adv">Pakai jumlah hari sendiri</button>
-            <div class="adv" id="adv" hidden>
-              <label class="sr" for="workdays">Hari kerja per bulan</label>
-              <input id="workdays" type="number" min="1" max="31" inputmode="numeric" placeholder="22">
-              <button class="link" type="button" id="advReset">Kembali otomatis</button>
+
+            <div class="pane" id="pane-board" role="tabpanel" aria-labelledby="ptab-board" hidden>
+              <section class="board" id="board" aria-labelledby="boardTitle">
+                <div class="board__head">
+                  <h2 id="boardTitle">Harga BBM</h2>
+                  <p class="board__meta" id="boardMeta">—</p>
+                </div>
+                <div id="boardTable"></div>
+                <p class="board__note" id="boardNote"></p>
+              </section>
             </div>
-          </div>
-
-        </div>
-
-        </aside>
-
-        <div class="panes">
-          <div class="panes__tabs" role="tablist" aria-label="Keluaran">
-            <button class="ptab is-on" id="ptab-duel" type="button" role="tab" aria-selected="true" aria-controls="pane-duel" data-pane="duel">Bandingkan</button>
-            <button class="ptab" id="ptab-board" type="button" role="tab" aria-selected="false" aria-controls="pane-board" data-pane="board">Harga BBM</button>
-            <span class="panes__meta" id="paneMeta"></span>
-          </div>
-
-          <div class="pane is-on" id="pane-duel" role="tabpanel" aria-labelledby="ptab-duel">
-      <section class="duel" id="duel" aria-labelledby="duelTitle" hidden>
-        <div class="duel__stage">
-          <canvas id="stageCanvas" tabindex="0" aria-label="Kendaraan A dan B. Geser atau ketuk untuk memutar, tombol panah untuk memutar sedikit."></canvas>
-          <p class="duel__hint" id="duelHint">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M10 4.5 13.5 8 10 11.5"/></svg>
-            Geser atau ketuk untuk memutar
-          </p>
-        </div>
-        <div class="duel__side">
-          <p class="duel__lab" id="duelTitle">Perbandingan</p>
-          <div id="duelRows"></div>
-        </div>
-      </section>
-            <p class="pane__empty" id="duelEmpty">Pilih kendaraan kedua lewat tombol <b>Bandingkan</b> di sebelah kendaraan pertama, nanti dua mobilnya muncul di sini.</p>
-          </div>
-
-          <div class="pane" id="pane-board" role="tabpanel" aria-labelledby="ptab-board" hidden>
-      <section class="board" id="board" aria-labelledby="boardTitle">
-        <div class="board__head">
-          <h2 id="boardTitle">Harga BBM</h2>
-          <p class="board__meta" id="boardMeta">—</p>
-        </div>
-        <div id="boardTable"></div>
-        <p class="board__note" id="boardNote"></p>
-      </section>
           </div>
         </div>
       </div>
 
+      <div class="stub" id="stub" aria-hidden="true">
+        <span class="stub__lab">Total bulanan</span>
+        <b class="stub__num" id="stubNum">Rp 0</b>
+      </div>
     </section>
 
     <!-- ============ GARAGE ============ -->

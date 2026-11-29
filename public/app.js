@@ -161,7 +161,7 @@ async function startStage(a, b) {
   if (!stage) {
     if (duel.dataset.failed === "true") return;
     try {
-      const mod = await import("./scene.js?v=11");
+      const mod = await import("./scene.js?v=12");
       stage = mod.createStage(canvas);
       duel.dataset.ready = "true";
     } catch (err) {
@@ -329,11 +329,15 @@ function renderDuel(a, ca, b, cb) {
 
   if (!a || ca.cost === null) {
     duel.hidden = true;
+    const paneEmpty = $("#duelEmpty");
+    if (paneEmpty) paneEmpty.hidden = false;
     stopStage();
     return;
   }
 
   duel.hidden = false;
+  const paneEmpty = $("#duelEmpty");
+  if (paneEmpty) paneEmpty.hidden = true;
   $("#duelTitle").textContent = b && cb && cb.cost !== null ? "Perbandingan" : "Kendaraan";
 
   // One vehicle is still worth showing: the stage is the reason to come back.
@@ -359,13 +363,12 @@ function renderDuel(a, ca, b, cb) {
   rowsEl.innerHTML =
     rows.map((r) => `
       <div class="cmp__row ${winner === r.key ? "cmp__row--win" : ""}" data-slot="${r.key.toLowerCase()}">
-        <div class="cmp__top">
-          <span class="cmp__name">${r.key} · ${vehicleFull(r.v)}</span>
-          <span class="cmp__val">${rp(r.c.cost)}</span>
-        </div>
-        <div class="cmp__bar"><div class="cmp__fill" style="width:${(r.c.cost / max) * 100}%"></div></div>
+        <p class="cmp__key">${r.key}</p>
+        <p class="cmp__val">${rp(r.c.cost)}</p>
+        <p class="cmp__name">${vehicleFull(r.v)}</p>
+        <p class="cmp__sub">${dec(r.c.liters)} L · ${prettyFuelName(r.c.fuel.name)}</p>
       </div>`).join("") +
-    `<p class="cmp__note"><span class="cmp__win">${winnerName} lebih hemat ${rp(diff)}</span> · ${dec(pct)}% per bulan</p>`;
+    `<p class="cmp__note"><span class="cmp__win">${winnerName} lebih hemat <span class="nw">${rp(diff)}</span></span><span class="cmp__pct">${dec(pct)}% per bulan</span></p>`;
 
   // Hovering a row brings that car forward: the list and the stage are one thing.
   rowsEl.querySelectorAll(".cmp__row").forEach((el) => {
@@ -433,62 +436,66 @@ function renderBars(a, ca) {
   const plot = $("#bars");
   const cap = $("#barsCap");
   if (!plot) return;
-  const dflt = "Biaya bulanan tiap produk BBM";
+  const dflt = "Produk yang cocok, murah dulu";
   const rows = a ? cityFuels() : [];
 
   const items = rows
     .map((f) => ({ f, c: calcWith(a, f) }))
-    .filter((x) => x.c && x.c.cost !== null);
+    .filter((x) => x.c && x.c.cost !== null && (!a || fuelFits(x.f, a)));
 
   if (!items.length) {
     plot.innerHTML = "";
-    cap.textContent = a ? "Belum ada produk yang cocok" : dflt;
+    cap.textContent = a ? "Tidak ada produk yang cocok untuk kendaraan ini" : dflt;
+    drawBarcode(`${a ? vehicleFull(a) : "bengsin"}|${S.city?.name || ""}`);
     return;
   }
 
-  const max = Math.max(...items.map((x) => x.c.cost));
   const pickId = ca && ca.fuel ? ca.fuel.id : null;
   plot.innerHTML = items
     .map(({ f, c }) => {
-      const h = Math.max(6, Math.round((c.cost / max) * 100));
       const pick = f.id === pickId;
-      return `<button class="bars__bar${pick ? " is-pick" : ""}" type="button" style="--h:${h}%"
-        aria-label="${prettyFuelName(f.name)}, ${rp(c.cost)} per bulan"
-        data-bar="${rp(c.cost)}/bln"><span class="bars__fill"></span></button>`;
+      return `<button class="fuel${pick ? " is-pick" : ""}" type="button"
+        aria-label="${prettyFuelName(f.name)}, ${rp(c.cost)} per bulan, ${dec(c.liters)} liter">
+        <span class="fuel__name">${prettyFuelName(f.name)}</span>
+        <span class="fuel__dots" aria-hidden="true"></span>
+        <span class="fuel__l">${dec(c.liters)} L</span>
+        <span class="fuel__rp">${nf0.format(Math.round(c.cost))}</span>
+      </button>`;
     })
     .join("");
 
-  const list = [...plot.querySelectorAll(".bars__bar")];
-  list.forEach((bar) => {
-    const name = bar.getAttribute("aria-label").split(",")[0];
-    const show = () => { cap.textContent = `${name} · ${bar.dataset.bar}`; };
-    bar.addEventListener("pointerenter", show);
-    bar.addEventListener("focus", show);
-    bar.addEventListener("pointerleave", () => { cap.textContent = dflt; });
-    bar.addEventListener("blur", () => { cap.textContent = dflt; });
+  const list = [...plot.querySelectorAll(".fuel")];
+  list.forEach((row) => {
+    const name = row.querySelector(".fuel__name").textContent;
+    const val = row.querySelector(".fuel__rp").textContent;
+    const show = () => { cap.textContent = `${name} · Rp ${val}/bln`; };
+    row.addEventListener("pointerenter", show);
+    row.addEventListener("focus", show);
+    row.addEventListener("pointerleave", () => { cap.textContent = dflt; });
+    row.addEventListener("blur", () => { cap.textContent = dflt; });
   });
   cap.textContent = dflt;
 
-  // The needle sits where this vehicle's monthly cost lands across the range.
-  const gauge = $("#gauge");
-  if (gauge) {
-    const lo = Math.min(...items.map((x) => x.c.cost));
-    const hi = Math.max(...items.map((x) => x.c.cost));
-    const v = ca && ca.cost !== null ? ca.cost : lo;
-    const g = hi > lo ? (v - lo) / (hi - lo) : 0.5;
-    gauge.style.setProperty("--g", String(Math.min(1, Math.max(0, g))));
-    // One tick per product: the scale is the price list, not decoration.
-    gauge.innerHTML =
-      items
-        .map(({ f, c }) => {
-          const x = hi > lo ? (c.cost - lo) / (hi - lo) : 0.5;
-          const pick = f.id === pickId;
-          return `<span class="gauge__tick${pick ? " is-pick" : ""}" style="left:${(x * 100).toFixed(1)}%"></span>`;
-        })
-        .join("") +
-      `<span class="gauge__knob" style="left:calc(var(--g, 0.5) * 100%)"></span>`;
-    gauge.style.removeProperty("--g");
+  // The strip under the slip carries the same summary the page reads aloud.
+  drawBarcode(`${a ? vehicleFull(a) : "bengsin"}|${ca && ca.cost !== null ? ca.cost : 0}|${items.length}`);
+}
+
+// A printed barcode, deterministic from the summary, drawn a bar at a time.
+function drawBarcode(text) {
+  const el = $("#barcode");
+  if (!el) return;
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
   }
+  let html = "";
+  for (let i = 0; i < 62; i++) {
+    h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+    const w = 1 + (Math.abs(h) % 3);
+    html += `<i style="width:${w}px"></i>`;
+  }
+  el.innerHTML = html;
 }
 
 let figRaf = 0;
@@ -502,6 +509,7 @@ function animateFigure(to) {
   if (from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     figShown = to;
     numEl.textContent = nf0.format(to);
+    syncStub(numEl.textContent);
     return;
   }
   const start = performance.now();
@@ -511,11 +519,31 @@ function animateFigure(to) {
     const eased = 1 - Math.pow(1 - t, 3);
     figShown = Math.round(from + (to - from) * eased);
     numEl.textContent = nf0.format(figShown);
+    syncStub(numEl.textContent);
     if (t < 1) { figRaf = requestAnimationFrame(step); return; }
     figShown = to;
     figRaf = 0;
   };
   figRaf = requestAnimationFrame(step);
+}
+
+function syncStub(text) {
+  const stub = $("#stubNum");
+  if (stub) stub.textContent = /^\d/.test(text) ? `Rp ${text}` : text;
+}
+
+function printedAt(d) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// One line of heat runs down the paper and the ink settles behind it.
+function printSlip() {
+  const slip = $("#slip");
+  if (!slip) return;
+  slip.classList.remove("is-printing");
+  void slip.offsetWidth;
+  slip.classList.add("is-printing");
 }
 
 function setFigure(text, empty) {
@@ -529,6 +557,7 @@ function setFigure(text, empty) {
   } else {
     animateFigure(Number(String(text).replace(/[^\d]/g, "")) || 0);
   }
+  syncStub(numEl.textContent);
   fig.classList.toggle("is-empty", !!empty);
   if (changed && !empty && S.lastFigure !== null) {
     fig.classList.remove("is-tick");
@@ -1398,17 +1427,13 @@ function bind() {
     setWorkdaysOverride(null);
   });
 
-  // The band folds its chain away on a phone; the figure never moves.
-  const roToggle = $("#roToggle");
-  roToggle.addEventListener("click", () => {
-    S.roOpen = !S.roOpen;
-    $("#readout").classList.toggle("is-open", S.roOpen);
-    roToggle.setAttribute("aria-expanded", String(S.roOpen));
-    roToggle.querySelector("span").textContent = S.roOpen ? "Tutup" : "Rincian";
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && S.roOpen) roToggle.click();
-  });
+  // The slip is stamped with the moment it printed.
+  const stamp = $("#slipDate");
+  if (stamp) stamp.textContent = printedAt(new Date());
+  const slipEl = $("#slip");
+  if (slipEl) slipEl.classList.add("is-fresh");
+  const reprint = $("#reprintBtn");
+  if (reprint) reprint.addEventListener("click", printSlip);
 
   // Output panes: one at a time, so the page reads as a console, not a scroll.
   $$(".ptab").forEach((tab) => {

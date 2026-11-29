@@ -10,10 +10,10 @@ Situs: https://bengsin.vercel.app
 
 ## Isi
 
-**Hitung tanpa akun.** Halaman hitung disusun seperti panel instrumen: angka bulanan dan
-grafik tiap produk duduk di satu bilah gelap di atas, isian di rel kiri bernomor, dan
-keluaran di panel kanan yang bisa diganti tab. Kota, kendaraan, jarak sekali jalan, dan
-hari kerja per minggu.
+**Hitung tanpa akun.** Hasilnya dicetak seperti nota SPBU: selembar kertas thermal di atas
+meja pompa, lengkap dengan titik-titik penuntun, total bulanan, dan barcode yang selalu
+sama untuk isian yang sama. Nota itu ada di kiri dan ikut berubah tiap kali kamu mengubah
+isian di kanan: kota, kendaraan, jarak sekali jalan, dan hari kerja per minggu.
 Jaraknya diatur dengan menggeser mobil di lintasan, atau mengetik angkanya kalau butuh
 presisi. Hasilnya kilometer sebulan, liter yang dibutuhkan, dan biaya rupiah. Dua
 kendaraan bisa dibandingkan berdampingan dan selisih per bulannya ikut dihitung. Keduanya

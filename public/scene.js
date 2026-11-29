@@ -11,7 +11,7 @@ const HUB = 0x9a9c90;
 // Two paints for the pair: the brand's oxblood and a graphite that still reads as
 // paint on paper. A near-black second car lost its shape entirely against the page.
 // A is oxblood, B is petrol: the same two inks the page uses for its marks.
-const TONES = [0x9b2044, 0x1d4d45];
+const TONES = [0x9b2044, 0x3b4239];
 
 // Metres, not vibes: a 4.5 m car with 0.32 m wheels. Real ratios are what stop
 // a low-poly vehicle from reading as a toy.
@@ -476,8 +476,8 @@ export function createStage(canvas) {
     // it edge to edge before the height is used. Let the horizontal allowance
     // run closer to the rim than the vertical one, so the pair reads big on a
     // phone without a wheel ever touching the frame.
-    const edgeX = narrow ? 0.97 : 0.9;
-    const edgeY = 0.9;
+    const edgeX = narrow ? 0.96 : 0.9;
+    const edgeY = narrow ? 0.88 : 0.9;
     let dist = Math.max(byHeight, byWidth) * margin;
 
     const look = new THREE.Vector3(center.x, center.y * 0.74, center.z);
@@ -554,7 +554,7 @@ export function createStage(canvas) {
     // is width-bound, so the pair closes up and each car gets more pixels.
     const view = canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : 2.9;
     const narrow = view < 2.2;
-    const gap = narrow ? 0.55 : 0.7;
+    const gap = narrow ? 0.44 : 0.7;
     // Only the horizontal placement is reset here: the built vehicle already
     // carries the offset that put its tyres on y=0, and clearing it dropped the
     // car through the floor.

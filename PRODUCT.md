@@ -87,9 +87,14 @@ notifications. The calculation is the whole product; everything else is bookkeep
 
 ## Brand Commitments
 
-The name is Bengsin, set in Saira with a single square full stop in the brand oxblood.
-There is no logo file and no imagery beyond the 3D stage; the mark is the word and the
-dot.
+The name is Bengsin, set in Saira with a single square full stop in stamp red. There is no
+logo file and no imagery beyond the 3D stage; the mark is the word and the dot.
+
+The answer is printed, not displayed. Every number the app produces appears on a thermal
+receipt: paper on a dark station counter, IBM Plex Mono for anything a machine printed,
+Saira only for the words a person wrote (the wordmark, the page title). Stamp red marks a
+decision; green marks money saved; nothing else is coloured. The receipt is the interface,
+so a change of input reprints it rather than swapping a card.
 
 **Voice.** Indonesian, plain, second person, no exclamation marks. Numbers are formatted
 `Rp 303.448` (dot thousands, no decimals for money, comma for litres and km/L). Empty
