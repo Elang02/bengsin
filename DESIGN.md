@@ -1,8 +1,9 @@
 # Bengsin, design system
 
 World: **forecourt instrument**. A price board you read from a car window, crossed with
-a receipt. Paper, ink, hairlines, tabular numbers, one oxblood accent. No cards, no
-shadows, no rounded panels, no icons that are really emoji.
+a receipt. Paper, ink, hairlines, tabular numbers, and two inks that mean something:
+oxblood for side A, deep petrol for side B. No cards, no shadows, no rounded panels, no
+icons that are really emoji.
 
 Everything lives in `public/`: `index.html`, `styles.css`, `app.js`, `fonts/`,
 `favicon.svg`. No build step, no Tailwind CDN, no framework.
@@ -10,33 +11,45 @@ Everything lives in `public/`: `index.html`, `styles.css`, `app.js`, `fonts/`,
 ## Tokens
 
 ```css
---paper:    #e7e8e3   /* page ground: concrete, not cream */
---surface:  #f6f7f3   /* inputs, quiet fills */
---ink:      #1a1b17   /* body text, figures */
---ink-2:    #3f423a   /* secondary text */
---muted:    #636659   /* labels, meta, units (4.8:1 on paper) */
---line:     #d3d6cc   /* hairlines inside blocks */
---line-2:   #bbbfb2   /* section rules, group borders */
---brand:    #8b1538   /* oxblood: active tab, primary action, picked fuel */
+--paper:    #e3e7dd   /* page ground: chalk with a green cast, not cream */
+--surface:  #f4f7ee   /* inputs, quiet fills */
+--ink:      #161a12   /* body text, figures */
+--ink-2:    #3a4034   /* secondary text */
+--muted:    #5c6457   /* labels, meta, units (4.9:1 on paper) */
+--line:     #c8cfbd   /* hairlines inside blocks */
+--line-2:   #aeb7a1   /* section rules, group borders */
+--brand:    #8b1538   /* oxblood: side A, active tab, primary action, picked fuel */
 --brand-2:  #6f0f2c   /* pressed */
---ok:       #2c6644   /* savings, positive delta */
+--brand-tint:#f4e3e7  /* oxblood wash, never as text */
+--petrol:   #0e4f46   /* deep petrol: side B, selection, focus, the road */
+--petrol-2: #093a34   /* pressed petrol */
+--petrol-tint:#d9e8e2 /* petrol wash behind checked segments */
+--amber:    #8a5c14   /* a mark, a cap, or the Rp unit; never small text */
+--amber-tint:#f1e6cd
+--ok:       #1e6a45   /* savings, positive delta */
 --err:      #9d1d1d   /* errors */
---panel:    #1a1c17   /* readout panel ground */
---panel-ink:#f1f2ea   /* text and figures on the panel */
---hair:     rgba(241,242,234,.16)  /* hairlines on the panel */
---dim:      rgba(241,242,234,.68)  /* labels on the panel */
+--panel:    #0f1e19   /* readout ground, petrol-black */
+--panel-2:  #17332b   /* top of the readout gradient */
+--panel-ink:#eef3e7   /* text and figures on the panel */
+--hair:     rgba(238,243,231,.16)  /* hairlines on the panel */
+--dim:      rgba(238,243,231,.68)  /* labels on the panel */
 --r:        3px
 --max:      1160px
 --pad-x:    24px
 ```
 
-The ground is a cool concrete grey, not warm cream: cream-and-terracotta is the most
-worn-out "tasteful" AI surface, and a forecourt is concrete anyway. Placeholder text is
-`#6a6f5f` (4.8:1 on `--surface`).
+The ground is chalk with a faint green cast, not warm cream: cream-and-terracotta is the
+most worn-out "tasteful" AI surface, and a forecourt is concrete anyway. Placeholder text
+is `#6a6f5f` (4.8:1 on `--surface`).
 
-Colour rules: paper and ink carry the page; oxblood appears only on the active tab, the
-one filled button per view, the picked fuel row, and the wordmark dot. `--ok` appears only
-in the comparison delta. Nothing else is coloured.
+Two inks carry meaning and nothing else competes with them. Oxblood is side A, the active
+tab, the one filled button per view, the picked fuel and the wordmark dot. Petrol is side
+B, every selection (checked segment, pressed chip), every focus ring, the road fill, the
+ticker prices and a cheaper hover delta. Amber never sets small text: it is the three-pixel
+cap on the readout, the `Rp` unit there, and the Shell brand mark. Brand names in the
+price table take their own ink (Pertamina oxblood, BP petrol, Shell amber) so the column
+is a legend instead of a grey list. The 3D pair uses the same two inks: oxblood for A,
+petrol for B, and the bars in the right column match, so identity is colour, not verdict.
 
 ## Type
 
@@ -135,8 +148,8 @@ Numbers are always tabular. Money is `Rp 303.448`; litres `30,3`; km/L `14,5`.
   through its own material, glass is dark, slightly rough and only faintly reflective
   (a mirror finish turned the windows into pale panels), and the authored chrome, carbon
   and leather are left alone. Tyres are swapped by mesh name for matte rubber so they
-  never take the body colour. Cars come in oxblood (A) and graphite (B); the bars in the
-  right column carry the same two colours, so identity is colour, not the verdict.
+  never take the body colour. Cars come in oxblood (A) and petrol (B), the same two inks the page uses
+  for its marks.
   The tyres are seated on y=0 after a final box pass, and the idle bob is added on top of
   that offset, never instead of it. Authored wheels stay parked: they carry baked
   orientation and tumble if spun about a guessed axis. If WebGL, the module or a GLB
@@ -168,7 +181,9 @@ One easing: `cubic-bezier(.22,.8,.2,1)`, and only transform/opacity move.
 - 150 ms: the car slides along the lane when the distance changes, dash fill follows.
 - 180 ms: page switch fades and lifts 4 px; a board row settles when the pick moves.
 - 200 ms: auth sheet rises 8 px and scales 0.99, backdrop veils in.
-- 240 ms: the figure ticks (`translateY` + opacity) when the number changes.
+- 180–420 ms: the figure counts to its new value (a cubic ease-out over a span scaled
+  by the size of the change); the same change also fires the 240 ms tick.
+- 160 ms: a board row's hover delta fades and lifts 2 px.
 - 120–140 ms: press feedback (`scale(.988)` on buttons, `scale(.98)` on chips).
 
 The duel stage runs its own loop: a 150 ms damped yaw follow on drag, a 0.004 m idle bob,

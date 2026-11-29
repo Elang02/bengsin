@@ -10,7 +10,8 @@ const TYRE = 0x0e0f0b;
 const HUB = 0x9a9c90;
 // Two paints for the pair: the brand's oxblood and a graphite that still reads as
 // paint on paper. A near-black second car lost its shape entirely against the page.
-const TONES = [0x9b2044, 0x3f4348];
+// A is oxblood, B is petrol: the same two inks the page uses for its marks.
+const TONES = [0x9b2044, 0x1d4d45];
 
 // Metres, not vibes: a 4.5 m car with 0.32 m wheels. Real ratios are what stop
 // a low-poly vehicle from reading as a toy.

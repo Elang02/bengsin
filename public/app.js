@@ -161,7 +161,7 @@ async function startStage(a, b) {
   if (!stage) {
     if (duel.dataset.failed === "true") return;
     try {
-      const mod = await import("./scene.js?v=8");
+      const mod = await import("./scene.js?v=10");
       stage = mod.createStage(canvas);
       duel.dataset.ready = "true";
     } catch (err) {
@@ -384,11 +384,44 @@ function renderDuel(a, ca, b, cb) {
   startStage(a, b);
 }
 
+let figRaf = 0;
+let figShown = null;
+
+// The figure counts to its new value instead of swapping digits: same numbers,
+// but the readout reads like a gauge being nudged.
+function animateFigure(to) {
+  const numEl = $("#roNum");
+  const from = figShown == null ? to : figShown;
+  if (from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    figShown = to;
+    numEl.textContent = nf0.format(to);
+    return;
+  }
+  const start = performance.now();
+  const span = Math.min(420, Math.max(180, Math.abs(to - from) / 90));
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / span);
+    const eased = 1 - Math.pow(1 - t, 3);
+    figShown = Math.round(from + (to - from) * eased);
+    numEl.textContent = nf0.format(figShown);
+    if (t < 1) { figRaf = requestAnimationFrame(step); return; }
+    figShown = to;
+    figRaf = 0;
+  };
+  figRaf = requestAnimationFrame(step);
+}
+
 function setFigure(text, empty) {
   const numEl = $("#roNum");
   const fig = $("#roFigure");
   const changed = text !== S.lastFigure;
-  numEl.textContent = text;
+  if (figRaf) { cancelAnimationFrame(figRaf); figRaf = 0; }
+  if (empty) {
+    figShown = null;
+    numEl.textContent = text;
+  } else {
+    animateFigure(Number(String(text).replace(/[^\d]/g, "")) || 0);
+  }
   fig.classList.toggle("is-empty", !!empty);
   if (changed && !empty && S.lastFigure !== null) {
     fig.classList.remove("is-tick");
@@ -485,6 +518,13 @@ function renderBoard() {
     const oct = (f.fuel_type || "").toLowerCase() === "diesel" ? "CN " + f.octane_rating : "RON " + f.octane_rating;
     const c = veh && fits ? calcWith(veh, f) : null;
     const monthly = c && c.cost !== null ? `${rp(c.cost)}/bln` : "";
+    // Against the pick, so a hover answers "what if" without moving the readout.
+    const pickCost = pick && veh ? calcWith(veh, pick).cost : null;
+    const delta = c && c.cost !== null && pickCost !== null && !isPick ? c.cost - pickCost : null;
+    const deltaEl =
+      delta === null || Math.abs(delta) < 1
+        ? ""
+        : `<span class="price__delta" data-dear="${delta > 0}">${delta > 0 ? "+" : "−"}${rp(Math.abs(delta))}/bln</span>`;
     const small = isPick
       ? `<small>dipakai ${vehicleName(veh)}</small>`
       : !fits && veh
@@ -493,14 +533,14 @@ function renderBoard() {
     const first = f.brand !== lastBrand;
     if (first) { lastBrand = f.brand; span = counts[f.brand]; }
     const brandCell = first
-      ? `<td class="brand" rowspan="${span}">${f.brand}</td>`
+      ? `<td class="brand" data-brand="${f.brand}" rowspan="${span}">${f.brand}</td>`
       : "";
     const brandLine = first ? `<span class="brandline">${f.brand}</span>` : "";
     return `<tr class="${first ? "is-group" : ""} ${isPick ? "is-pick" : ""} ${fits === false ? "is-off" : ""}">
       ${brandCell}
       <td class="prod">${brandLine}${prettyFuelName(f.name)}${small}</td>
       <td>${oct}</td>
-      <td class="price">${rp(f.price)}${monthly ? `<small class="price__mo">${monthly}</small>` : ""}</td>
+      <td class="price">${rp(f.price)}${monthly ? `<small class="price__mo">${monthly}</small>` : ""}${deltaEl}</td>
     </tr>`;
   }).join("");
 
@@ -526,7 +566,7 @@ function renderSlots() {
   const parts = [];
 
   if (a) {
-    parts.push(`<span class="slot"><span class="slot__key">A</span><span class="slot__name">${vehicleFull(a)}</span>
+    parts.push(`<span class="slot slot--a"><span class="slot__key">A</span><span class="slot__name">${vehicleFull(a)}</span>
       <button class="slot__x" type="button" data-clear="a" aria-label="Hapus ${vehicleFull(a)}">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       </button></span>`);

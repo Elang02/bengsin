@@ -23,21 +23,29 @@
 }
 
 :root {
-  --paper: #e7e8e3;
-  --surface: #f6f7f3;
-  --ink: #1a1b17;
-  --ink-2: #3f423a;
-  --muted: #636659;
-  --line: #d3d6cc;
-  --line-2: #bbbfb2;
+  --paper: #e3e7dd;
+  --surface: #f4f7ee;
+  --ink: #161a12;
+  --ink-2: #3a4034;
+  --muted: #5c6457;
+  --line: #c8cfbd;
+  --line-2: #aeb7a1;
   --brand: #8b1538;
   --brand-2: #6f0f2c;
-  --brand-tint: #f1e5e8;
-  --ok: #2c6644;
-  --panel: #1a1c17;
-  --panel-ink: #f1f2ea;
-  --hair: rgba(241, 242, 234, 0.16);
-  --dim: rgba(241, 242, 234, 0.68);
+  --brand-tint: #f4e3e7;
+  /* Petrol is the second identity: side B, selection, focus, the road. */
+  --petrol: #0e4f46;
+  --petrol-2: #093a34;
+  --petrol-tint: #d9e8e2;
+  /* Amber only ever appears as a mark or behind ink, never as small text. */
+  --amber: #8a5c14;
+  --amber-tint: #f1e6cd;
+  --ok: #1e6a45;
+  --panel: #0f1e19;
+  --panel-2: #17332b;
+  --panel-ink: #eef3e7;
+  --hair: rgba(238, 243, 231, 0.16);
+  --dim: rgba(238, 243, 231, 0.68);
   --err: #9d1d1d;
   --err-bg: #f6e6e1;
   --r: 3px;
@@ -72,10 +80,10 @@ body {
   margin: 0;
   background-color: var(--paper);
   background-image:
-    radial-gradient(1100px 460px at 50% -8%, rgba(255, 255, 255, 0.78), transparent 68%),
-    radial-gradient(900px 620px at 88% -6%, rgba(139, 21, 56, 0.062), transparent 66%),
-    radial-gradient(820px 600px at 2% 18%, rgba(255, 255, 255, 0.4), transparent 72%),
-    radial-gradient(1300px 760px at 50% 106%, rgba(26, 27, 23, 0.062), transparent 72%);
+    radial-gradient(1100px 460px at 50% -8%, rgba(255, 255, 255, 0.72), transparent 68%),
+    radial-gradient(900px 620px at 88% -6%, rgba(139, 21, 56, 0.085), transparent 66%),
+    radial-gradient(760px 540px at 2% 10%, rgba(14, 79, 70, 0.095), transparent 70%),
+    radial-gradient(1300px 760px at 50% 106%, rgba(15, 30, 25, 0.075), transparent 72%);
   background-attachment: fixed, fixed, fixed, fixed;
   color: var(--ink);
   font-family: "Saira", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -101,10 +109,10 @@ button, input, select, textarea {
 
 a { color: inherit; }
 
-::selection { background: #e6c8cf; color: var(--brand-2); }
+::selection { background: var(--petrol-tint); color: var(--petrol-2); }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--petrol);
   outline-offset: 2px;
 }
 
@@ -132,7 +140,7 @@ a { color: inherit; }
 }
 .road input[type="range"]:active { cursor: grabbing; }
 .road input[type="range"]:focus-visible ~ .road__lane {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--petrol);
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -164,7 +172,7 @@ a { color: inherit; }
   left: 0;
   width: 100%;
   height: 1px;
-  background: var(--ink);
+  background: var(--petrol);
   transform: scaleX(var(--p));
   transform-origin: left center;
   transition: transform 150ms var(--ease);
@@ -217,7 +225,7 @@ a { color: inherit; }
 #tickerBody { display: contents; }
 .ticker__item { white-space: nowrap; }
 .ticker__item b {
-  color: var(--ink);
+  color: var(--petrol);
   font-weight: 560;
   font-variant-numeric: tabular-nums;
 }
@@ -535,7 +543,7 @@ input:hover,
 select:hover { border-color: #a7ab9b; }
 input:focus, select:focus { outline: none; border-color: var(--ink); background: #fff; }
 input:focus-visible, select:focus-visible, .btn:focus-visible, .tab:focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--petrol);
   outline-offset: 1px;
 }
 input[type="search"]::-webkit-search-cancel-button { display: none; }
@@ -612,8 +620,9 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 }
 .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .seg label:hover span { background: #eff1ea; }
-.seg input:checked + span { background: var(--ink); color: var(--panel-ink); }
-.seg input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: -2px; }
+.seg input:checked + span { background: var(--petrol); color: var(--panel-ink); }
+.seg label:hover span { background: var(--petrol-tint); }
+.seg input:focus-visible + span { outline: 2px solid var(--petrol); outline-offset: -2px; }
 
 .seg--sm span { height: 30px; min-width: 40px; padding: 0 11px; font-size: 0.8125rem; }
 .seg--sm { margin-top: 10px; }
@@ -637,8 +646,8 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .chips button { transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease), transform 120ms var(--ease); }
 .chips button:active { transform: scale(0.98); }
 .chips button[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--petrol);
+  border-color: var(--petrol);
   color: var(--panel-ink);
 }
 
@@ -674,7 +683,8 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   font-weight: 700;
   flex: none;
 }
-.slot--b .slot__key { background: var(--brand); }
+.slot--a .slot__key { background: var(--brand); }
+.slot--b .slot__key { background: var(--petrol); }
 .slot__name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -771,10 +781,30 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 /* ---------- readout ---------- */
 
 .readout {
-  background: var(--panel);
+  position: relative;
+  background:
+    linear-gradient(168deg, var(--panel-2) 0%, var(--panel) 62%),
+    var(--panel);
   color: var(--panel-ink);
   border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(238, 243, 231, 0.08);
   padding: 20px;
+}
+
+/* The card is the page's colour anchor: a two-ink cap names both sides of the
+   comparison before anything else does. */
+.readout::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(
+    90deg,
+    var(--brand) 0 46%,
+    transparent 46% 54%,
+    #3f9c8c 54% 100%
+  );
 }
 
 @media (min-width: 1000px) {
@@ -844,7 +874,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   font-size: max(11px, 0.34em);
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--dim);
+  color: #d9a54a;
   transform: translateY(-0.12em);
 }
 .figure.is-tick { animation: tick 240ms var(--ease); }
@@ -972,7 +1002,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 }
 
 .cmp__row { margin-bottom: 15px; }
-.cmp__row.is-hot .cmp__name { color: var(--ink); }
+.cmp__row.is-hot .cmp__name { color: var(--petrol); }
 .cmp__row:last-of-type { margin-bottom: 0; }
 .cmp__top {
   display: flex;
@@ -994,7 +1024,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .cmp__fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: #8f9285;
+  background: var(--petrol);
   transition: width 320ms var(--ease);
 }
 /* bars carry identity (A is the oxblood car), not the verdict */
@@ -1051,6 +1081,13 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 }
 .ftable tr.is-group td { border-top: 1px solid var(--line); }
 .ftable tbody tr { transition: background-color 180ms var(--ease); }
+.ftable tbody tr:hover { background: rgba(14, 79, 70, 0.05); }
+/* Brand names carry the brand's own ink instead of a grey column. */
+.ftable td.brand { font-weight: 560; }
+.ftable td.brand[data-brand="Pertamina"] { color: var(--brand); }
+.ftable td.brand[data-brand="BP"] { color: var(--petrol); }
+.ftable td.brand[data-brand="Shell"] { color: var(--amber); }
+.ftable tr.is-off td.brand { opacity: 0.5; }
 .ftable tbody tr:first-child td { border-top: 0; }
 .ftable th {
   padding: 9px 0;
@@ -1090,6 +1127,23 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   letter-spacing: 0;
 }
 .ftable .price { font-weight: 560; letter-spacing: -0.006em; }
+/* Hovering a row previews what that fuel would change against today's pick. */
+.ftable .price__delta {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--petrol);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+.ftable tbody tr:hover .price__delta,
+.ftable tbody tr:focus-within .price__delta { opacity: 1; transform: none; }
+.ftable .price__delta[data-dear="true"] { color: var(--brand); }
+@media (hover: none) { .ftable .price__delta { display: none; } }
 .ftable .price__mo {
   display: block;
   font-size: 0.75rem;
