@@ -161,8 +161,11 @@
 
       <section class="wrap duel" id="duel" aria-labelledby="duelTitle" hidden>
         <div class="duel__stage">
-          <canvas id="stageCanvas" aria-label="Kendaraan A dan B, geser untuk memutar"></canvas>
-          <p class="duel__hint" id="duelHint">Geser untuk memutar</p>
+          <canvas id="stageCanvas" tabindex="0" aria-label="Kendaraan A dan B. Geser atau ketuk untuk memutar, tombol panah untuk memutar sedikit."></canvas>
+          <p class="duel__hint" id="duelHint">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M10 4.5 13.5 8 10 11.5"/></svg>
+            Geser atau ketuk untuk memutar
+          </p>
         </div>
         <div class="duel__side">
           <p class="duel__lab" id="duelTitle">Perbandingan</p>

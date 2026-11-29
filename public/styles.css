@@ -917,18 +917,43 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   width: 100%;
   height: 250px;
 }
-.duel__stage:focus-visible {
+#stageCanvas:focus-visible {
   outline: 2px solid var(--brand);
-  outline-offset: 4px;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 .duel__hint {
   position: absolute;
-  left: 2px;
-  bottom: 2px;
+  left: 0;
+  bottom: 0;
   margin: 0;
-  font-size: 0.8125rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  font-size: 0.75rem;
   color: var(--muted);
   letter-spacing: 0.01em;
+  transition: opacity 240ms var(--ease), transform 240ms var(--ease);
+}
+.duel__hint svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.duel[data-touched="true"] .duel__hint {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
 }
 .duel[data-failed="true"] .duel__hint { display: none; }
 .duel[data-failed="true"] #stageCanvas { display: none; }
@@ -947,6 +972,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 }
 
 .cmp__row { margin-bottom: 15px; }
+.cmp__row.is-hot .cmp__name { color: var(--ink); }
 .cmp__row:last-of-type { margin-bottom: 0; }
 .cmp__top {
   display: flex;
@@ -1359,17 +1385,23 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 /* ---------- mobile readout ---------- */
 
 @media (max-width: 640px) {
-  /* One swipeable strip instead of three wrapped lines under the lede */
+  /* One swipeable strip instead of three wrapped lines under the lede. The right
+     edge fades instead of slicing the next fuel name in half. */
   .ticker {
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 0 16px;
     margin-right: calc(-1 * var(--pad-x));
-    padding-right: var(--pad-x);
+    padding-right: calc(var(--pad-x) + 12px);
     scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: var(--pad-x);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 34px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 34px), transparent 100%);
   }
   .ticker::-webkit-scrollbar { display: none; }
   .ticker__item, .ticker__lab { flex: 0 0 auto; }
+  .ticker__item { scroll-snap-align: start; }
 
   .road__foot { flex-wrap: wrap; row-gap: 10px; }
   .road__foot .hint { flex: 1 1 100%; }
@@ -1428,14 +1460,16 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   .board { margin-top: 40px; }
   .toast { bottom: 92px; }
 
-  .duel { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 36px; }
+  .duel { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 36px; }
   .duel__side {
     border-left: 0;
     padding-left: 0;
     border-top: 1px solid var(--line);
-    padding-top: 22px;
+    padding-top: 20px;
   }
-  #stageCanvas { height: 240px; }
+  /* A phone canvas is width-bound: give it a squarer frame so the pair is not
+     squeezed into a letterbox with empty air above and below. */
+  #stageCanvas { height: auto; aspect-ratio: 16 / 10; }
 }
 
 @media (max-width: 420px) {
@@ -1446,6 +1480,14 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   .ftable { font-size: 0.8125rem; }
   .ftable .brand,
   .ftable th:first-child { display: none; }
+  /* Auto layout handed the price column whatever was left over, which wrapped
+     "Rp 505.848/bln" into three lines. Fixed columns give the money its room. */
+  .ftable { table-layout: fixed; }
+  .ftable th:nth-child(3),
+  .ftable td:nth-child(3) { width: 58px; }
+  .ftable th:last-child,
+  .ftable td:last-child { width: 116px; }
+  .ftable .price__mo { white-space: nowrap; }
   .panel__meta { display: none; }
   #authBtn { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .brandline {
@@ -1457,7 +1499,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   .ftable tbody tr.is-group td { border-top: 1px solid var(--line-2); }
   .hist__row { grid-template-columns: 46px minmax(0, 1fr) auto auto; }
   .hist__vol { display: none; }
-  #stageCanvas { height: 178px; }
+  #stageCanvas { aspect-ratio: 3 / 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {

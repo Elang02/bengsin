@@ -105,12 +105,23 @@ Numbers are always tabular. Money is `Rp 303.448`; litres `30,3`; km/L `14,5`.
   give paint its long highlights; an even white room made every surface look plastic.
   The floor is a `ShadowMaterial` plane, so the only thing drawn on the paper is the
   shadow, from a real shadow map (1024 px, tight frustum around the pair).
-  Drag turns the pair (yaw ±, pitch small), it drifts on its own after 2.6 s idle, and
-  the camera leans a few centimetres toward the pointer. The camera starts from the
-  pair's box and then steps back until every corner of each vehicle's box lands inside a
-  safe frame at three yaws: the resting one and both ends of the idle swing. Framing the
-  pose the user sees is the whole job; a box measured head-on does not contain a turned
-  car, and a nose used to slip past the edge once the drift settled.
+  Drag turns the pair (yaw ±, pitch small) and a flick keeps it turning under its own
+  momentum until friction stops it, it drifts on its own after 2.6 s idle, and the camera
+  leans a few centimetres toward the pointer. A tap is a quarter turn, a second tap inside
+  360 ms returns to the resting pose, and arrow keys turn the focused canvas by 0.16 rad
+  (Shift doubles it, Home resets). The hint chip says so once: it fades on the first touch.
+  Hovering a row in the right column pulls that car 0.34 m forward, so the list and the
+  stage read as one object.
+  The camera starts from the pair's box and then steps back until every corner of each
+  vehicle's box lands inside a safe frame at three yaws: the resting one and both ends of
+  the idle swing. Framing the pose the user sees is the whole job; a box measured head-on
+  does not contain a turned car, and a nose used to slip past the edge once the drift
+  settled. A phone canvas (aspect under 2.2) allows more width than height before it steps
+  back, because two cars side by side run out of width long before they run out of height:
+  the pair fills the frame instead of floating in a letterbox.
+  On a phone the canvas is square-ish (`3 / 2` under 420 px, `16 / 10` up to 999 px) and the
+  gap between the cars tightens to 0.55 m, since a wide, short strip wasted the vertical
+  space the page does have.
   One body carries every car row: a 458-class spider whose meshes are split by
   material (paint, glass, chrome, rubber, leather), 358 788 triangles, no textures at
   all. That split is the thing low-poly sets never have, so the paint keeps its long

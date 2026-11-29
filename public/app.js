@@ -161,7 +161,7 @@ async function startStage(a, b) {
   if (!stage) {
     if (duel.dataset.failed === "true") return;
     try {
-      const mod = await import("./scene.js");
+      const mod = await import("./scene.js?v=7");
       stage = mod.createStage(canvas);
       duel.dataset.ready = "true";
     } catch (err) {
@@ -338,7 +338,8 @@ function renderDuel(a, ca, b, cb) {
   if (!b || !cb || cb.cost === null) {
     rowsEl.innerHTML =
       `<p class="cmp__empty">Pilih kendaraan kedua untuk melihat selisih biaya bulanan.<br><span>Klik kendaraan lain di daftar, atau simpan satu dari Garage.</span></p>`;
-    hint.hidden = !window.matchMedia("(pointer: fine)").matches;
+    hint.hidden = false;
+    delete duel.dataset.touched;
     startStage(a, null);
     return;
   }
@@ -364,8 +365,23 @@ function renderDuel(a, ca, b, cb) {
       </div>`).join("") +
     `<p class="cmp__note"><span class="cmp__win">${winnerName} lebih hemat ${rp(diff)}</span> · ${dec(pct)}% per bulan</p>`;
 
-  hint.hidden = !window.matchMedia("(pointer: fine)").matches;
-  startStage(a, b, ca);
+  // Hovering a row brings that car forward: the list and the stage are one thing.
+  rowsEl.querySelectorAll(".cmp__row").forEach((el) => {
+    const i = el.dataset.slot === "b" ? 1 : 0;
+    el.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      el.classList.add("is-hot");
+      if (stage && stage.setFocus) stage.setFocus(i);
+    });
+    el.addEventListener("pointerleave", () => {
+      el.classList.remove("is-hot");
+      if (stage && stage.setFocus) stage.setFocus(null);
+    });
+  });
+
+  hint.hidden = false;
+  delete duel.dataset.touched;
+  startStage(a, b);
 }
 
 function setFigure(text, empty) {

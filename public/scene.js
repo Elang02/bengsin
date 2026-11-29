@@ -467,8 +467,13 @@ export function createStage(canvas) {
     const byWidth = size.x / 2 / (Math.tan(fov / 2) * Math.max(camera.aspect, 0.6));
     // narrow canvases have vertical room to spare, so the pair can sit closer
     const narrow = camera.aspect < 2.2;
-    const margin = narrow ? 0.94 : 1.0;
-    const edge = narrow ? 0.84 : 0.9;
+    const margin = narrow ? 0.97 : 1.0;
+    // A wide, short canvas is limited by width, and two cars side by side fill
+    // it edge to edge before the height is used. Let the horizontal allowance
+    // run closer to the rim than the vertical one, so the pair reads big on a
+    // phone without a wheel ever touching the frame.
+    const edgeX = narrow ? 0.97 : 0.9;
+    const edgeY = 0.9;
     let dist = Math.max(byHeight, byWidth) * margin;
 
     const look = new THREE.Vector3(center.x, center.y * 0.74, center.z);
@@ -494,7 +499,7 @@ export function createStage(canvas) {
       let inside = true;
       for (const c of corners) {
         const p = c.clone().project(probe);
-        if (Math.abs(p.x) > edge || Math.abs(p.y) > edge) { inside = false; break; }
+        if (Math.abs(p.x) > edgeX || Math.abs(p.y) > edgeY) { inside = false; break; }
       }
       if (inside) break;
       dist *= 1.04;
@@ -538,8 +543,11 @@ export function createStage(canvas) {
       root.add(slotB);
     }
     // Sit them side by side with a measured gap. Each slot is reset first so a
-    // previous vehicle's width cannot leave the pair overlapping.
-    const gap = 0.7;
+    // previous vehicle's width cannot leave the pair overlapping. A phone canvas
+    // is width-bound, so the pair closes up and each car gets more pixels.
+    const view = canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : 2.9;
+    const narrow = view < 2.2;
+    const gap = narrow ? 0.55 : 0.7;
     // Only the horizontal placement is reset here: the built vehicle already
     // carries the offset that put its tyres on y=0, and clearing it dropped the
     // car through the floor.
@@ -609,7 +617,10 @@ export function createStage(canvas) {
       for (const slot of [slotA, slotB]) if (slot) slot.position.y -= grounded.min.y;
       root.updateMatrixWorld(true);
     }
-    for (const slot of [slotA, slotB]) if (slot) slot.userData.baseY = slot.position.y;
+    for (const slot of [slotA, slotB]) if (slot) {
+      slot.userData.baseY = slot.position.y;
+      slot.userData.baseZ = slot.position.z;
+    }
     frame();
     // The band is revealed in the same tick the pair arrives, so the first fit
     // can run against a canvas that is still 0×0 or a layout that has not
@@ -648,13 +659,24 @@ export function createStage(canvas) {
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
 
+  let yawVel = 0;
+  let travelled = 0;
+  let downAt = 0;
+  let movedAt = 0;
+
   function onDown(e) {
     dragging = true;
     dragX = e.clientX;
     dragY = e.clientY;
-    lastInput = performance.now();
+    travelled = 0;
+    yawVel = 0;
+    downAt = movedAt = performance.now();
+    lastInput = downAt;
     canvas.setPointerCapture?.(e.pointerId);
     canvas.classList.add("is-dragging");
+    // The hint has done its job once a finger or a cursor lands on the stage.
+    const band = canvas.closest(".duel");
+    if (band) band.dataset.touched = "true";
   }
   let gazeX = 0;
   let gazeY = 0;
@@ -678,18 +700,57 @@ export function createStage(canvas) {
     const dy = e.clientY - dragY;
     dragX = e.clientX;
     dragY = e.clientY;
+    travelled += Math.abs(dx) + Math.abs(dy);
     yawTarget = Math.max(-1.15, Math.min(0.55, yawTarget + dx * 0.006));
     pitchTarget = Math.max(-0.12, Math.min(0.24, pitchTarget + dy * 0.0025));
-    lastInput = performance.now();
+    const now = performance.now();
+    const gapMs = Math.max(8, now - movedAt);
+    movedAt = now;
+    // Radians per second, so a flick keeps turning after the finger lifts.
+    yawVel = Math.max(-2.4, Math.min(2.4, (dx * 0.006) / (gapMs / 1000)));
+    lastInput = now;
   }
+  let lastTap = 0;
+
   function onUp() {
+    if (dragging && travelled < 7 && performance.now() - downAt < 320) {
+      const now = performance.now();
+      if (now - lastTap < 360) {
+        // Second tap in the same place: back to the pose the band is framed for.
+        yawTarget = REST_YAW;
+        pitchTarget = 0;
+        lastTap = 0;
+        lastInput = now;
+        dragging = false;
+        canvas.classList.remove("is-dragging");
+        return;
+      }
+      lastTap = now;
+      // A tap is a nudge: quarter turn, always in the same direction.
+      yawVel = 0;
+      yawTarget = Math.max(-1.15, Math.min(0.55, yawTarget + 0.55));
+    }
     dragging = false;
     canvas.classList.remove("is-dragging");
     lastInput = performance.now();
   }
 
+  let focus = null;
+
+  function onKey(e) {
+    const step = e.shiftKey ? 0.34 : 0.16;
+    if (e.key === "ArrowLeft") yawTarget = Math.max(-1.15, yawTarget - step);
+    else if (e.key === "ArrowRight") yawTarget = Math.max(-1.15, Math.min(0.55, yawTarget + step));
+    else if (e.key === "Home" || e.key === "Escape") yawTarget = REST_YAW;
+    else return;
+    yawVel = 0;
+    lastInput = performance.now();
+    e.preventDefault();
+  }
+
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("keydown", onKey);
   window.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
 
@@ -706,7 +767,12 @@ export function createStage(canvas) {
     last = now;
 
     if (!reduce.matches) {
-      const idle = now - lastInput > 2600;
+      if (!dragging && Math.abs(yawVel) > 0.04) {
+        yawTarget = Math.max(-1.15, Math.min(0.55, yawTarget + yawVel * dt));
+        yawVel *= Math.pow(0.1, dt);
+        lastInput = now;
+      }
+      const idle = now - lastInput > 2600 && Math.abs(yawVel) <= 0.04;
       if (idle && !dragging) {
         yawTarget = REST_YAW + Math.sin(now / 4200) * 0.13;
       }
@@ -723,6 +789,14 @@ export function createStage(canvas) {
         // instead of it: overwriting y here dropped the car below the floor.
         const base = slot.userData.baseY || 0;
         slot.position.y = base + Math.sin(now / 260 + (slot === slotB ? 1.7 : 0)) * 0.004;
+        // At a longer commute the nose lifts a hair, the way a car sits under
+        // load. It is 1.5 degrees at most, so it reads as weight, not as a toy.
+        slot.rotation.x += (-speed * 0.0035 - slot.rotation.x) * Math.min(1, dt * 3);
+        // Hovering a comparison row pulls that car a step out of the pair.
+        const mine = slot === slotA ? 0 : 1;
+        const lead = focus === mine ? 0.34 : 0;
+        const baseZ = slot.userData.baseZ || 0;
+        slot.position.z += (baseZ + lead - slot.position.z) * Math.min(1, dt * 5);
       }
     }
 
@@ -760,6 +834,11 @@ export function createStage(canvas) {
     },
     setVehicles,
 
+    // 0 or 1 pulls that car forward, null settles the pair back.
+    setFocus(i) {
+      focus = i === 0 || i === 1 ? i : null;
+    },
+
     setSpeed(km) {
       speed = Math.max(0, Math.min(60, Number(km) || 0)) * 0.22;
     },
@@ -783,6 +862,7 @@ export function createStage(canvas) {
       canvas.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("keydown", onKey);
       disposeObject(root);
       renderer.dispose();
     },
